@@ -17,14 +17,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
-      - name: Har daqiqada ping
+      - uses: actions/checkout@v4
+      - name: Har daqiqada ping (urls.txt dagi hamma manzillar)
         env:
-          URL: https://navo-bot-698l.onrender.com/
           RUN_SECONDS: "20400" # 5 soat 40 daqiqa
         run: |
           end=$(( $(date +%s) + RUN_SECONDS ))
           while [ "$(date +%s)" -lt "$end" ]; do
-            body=$(curl -s -m 50 "$URL" || echo "javob yo'q")
-            echo "$(date -u +%H:%M:%S) $body"
+            # urls.txt ni har aylanishda GitHub'dan qayta o'qiymiz: yangi qo'shilgan manzil ~5 daqiqada ishga tushadi
+            curl -s -m 20 -f "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/urls.txt" -o latest.txt && cp latest.txt urls.txt
+            grep -vE '^\s*(#|$)' urls.txt | while read -r url; do
+              code=$(curl -s -o /dev/null -m 50 -w '%{http_code}' "$url" || echo "---")
+              echo "$(date -u +%H:%M:%S) $code $url"
+            done
             sleep 60
           done
