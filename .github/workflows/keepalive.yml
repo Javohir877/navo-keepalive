@@ -1,0 +1,30 @@
+# NAVO botini Render bepul tarifida uxlatmaslik: har 60 soniyada ping.
+# Bitta ish ~5 soat 40 daqiqa ishlaydi (GitHub chegarasi 6 soat). Har 30 daqiqada yangi ish
+# navbatga turadi (concurrency) va oldingisi tugashi bilan darhol boshlanadi — ping uzilmaydi.
+name: NAVO keep-alive
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: navo-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Har daqiqada ping
+        env:
+          URL: https://navo-bot-698l.onrender.com/
+          RUN_SECONDS: "20400" # 5 soat 40 daqiqa
+        run: |
+          end=$(( $(date +%s) + RUN_SECONDS ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            body=$(curl -s -m 50 "$URL" || echo "javob yo'q")
+            echo "$(date -u +%H:%M:%S) $body"
+            sleep 60
+          done
