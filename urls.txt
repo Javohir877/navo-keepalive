@@ -1,2 +1,4 @@
 # Har daqiqada ping qilinadigan Render manzillari — har qatorda bittadan (# bilan boshlangan qatorlar e'tiborsiz)
 https://navo-bot-698l.onrender.com/
+# DZ Mafia boti (Discord mafia o'yini)
+https://dzmafiabot-f6jl.onrender.com/health
