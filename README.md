@@ -6,4 +6,4 @@ Render bepul tarifidagi NAVO Discord botini uxlatmaslik uchun GitHub Actions har
 - Qo'lda ishga tushirish: **Actions** → *NAVO keep-alive* → **Run workflow**
 - To'xtatish: **Actions** → *NAVO keep-alive* → **⋯** → **Disable workflow**
 
-> GitHub repoda 60 kun hech qanday o'zgarish bo'lmasa rejali ishlarni o'chiradi va email yuboradi — shunda **Enable workflow** ni bosing.
+> GitHub 60 kun faolliksiz repolarda rejali ishlarni o'chiradi — workflow buni o'zi oldini oladi: har ishda o'zini API orqali qayta yoqadi va 25 kunda bir marta `last-alive.txt` ni commit qiladi.

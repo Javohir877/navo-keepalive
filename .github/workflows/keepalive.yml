@@ -12,12 +12,34 @@ concurrency:
   group: navo-keepalive
   cancel-in-progress: false
 
+permissions:
+  contents: write   # oylik "tirik" commit uchun
+  actions: write    # workflow'ni qayta yoqish uchun
+
 jobs:
   ping:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub 60 kun faolliksiz repodagi rejali ishlarni o'chiradi. Har ishda workflow'ni API orqali
+      # qayta yoqamiz (hisob nolga tushadi) va zaxira uchun 25 kunda bir marta kichik commit qilamiz.
+      - name: 60 kunlik o'chirilishdan himoya
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/keepalive.yml/enable" && echo "workflow qayta yoqildi" || echo "enable API xatosi (davom etamiz)"
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 25 * 86400 )) ]; then
+            date -u +%Y-%m-%dT%H:%M:%SZ > last-alive.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add last-alive.txt && git commit -m "keep-alive: repo faol" && git push || echo "commit xatosi (davom etamiz)"
+          else
+            echo "oxirgi commit yangi — commit shart emas"
+          fi
+
       - name: Har daqiqada ping (urls.txt dagi hamma manzillar)
         env:
           RUN_SECONDS: "20400" # 5 soat 40 daqiqa
